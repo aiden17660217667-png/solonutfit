@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI 减脂饮食规划预览</title>
+    <style>
+      :root {
+        --ink: #10212a;
+        --mint: #0f766e;
+        --aqua: #0891b2;
+        --lemon: #facc15;
+        --coral: #f97316;
+        --rose: #be123c;
+        --paper: #ffffff;
+        --line: #dbe8e4;
+        --soft: 0 18px 45px rgba(15, 23, 42, 0.08);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-width: 320px;
+        color: var(--ink);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background:
+          radial-gradient(circle at top left, rgba(8, 145, 178, 0.16), transparent 34rem),
+          linear-gradient(135deg, #f5faf7 0%, #edf7f6 46%, #fff7ed 100%);
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.7);
+        background: rgba(255, 255, 255, 0.82);
+        backdrop-filter: blur(18px);
+      }
+      .topbar-inner,
+      main {
+        width: min(100% - 32px, 1180px);
+        margin: 0 auto;
+      }
+      .topbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 0;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        text-align: left;
+      }
+      .brand-mark {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        border-radius: 8px;
+        background: var(--ink);
+        color: white;
+        box-shadow: var(--soft);
+        font-weight: 900;
+      }
+      .brand-title {
+        display: block;
+        font-size: 18px;
+        font-weight: 900;
+      }
+      .brand-subtitle {
+        display: block;
+        margin-top: 3px;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .nav {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
+      .nav button,
+      .pill-button {
+        min-width: max-content;
+        border: 1px solid #dbe3ea;
+        border-radius: 8px;
+        background: white;
+        color: #526173;
+        padding: 10px 12px;
+        font-size: 14px;
+        font-weight: 800;
+      }
+      .nav button.active,
+      .pill-button.active {
+        border-color: var(--mint);
+        background: var(--mint);
+        color: white;
+        box-shadow: var(--soft);
+      }
+      main {
+        padding: 24px 0 42px;
+      }
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 18px;
+        margin-bottom: 20px;
+      }
+      .eyebrow {
+        margin: 0 0 8px;
+        color: var(--aqua);
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+      h1 {
+        margin-bottom: 8px;
+        font-size: clamp(26px, 3.4vw, 38px);
+        line-height: 1.08;
+      }
+      h2 {
+        margin-bottom: 12px;
+        font-size: 20px;
+      }
+      .lead {
+        max-width: 760px;
+        margin-bottom: 0;
+        color: #64748b;
+        line-height: 1.7;
+      }
+      .grid {
+        display: grid;
+        gap: 16px;
+      }
+      .stats {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .two {
+        grid-template-columns: 1.15fr 0.85fr;
+      }
+      .card {
+        border: 1px solid rgba(219, 232, 228, 0.9);
+        border-radius: 8px;
+        background: white;
+        box-shadow: var(--soft);
+        padding: 20px;
+      }
+      .dark {
+        background: var(--ink);
+        color: white;
+      }
+      .metric-tag {
+        display: inline-flex;
+        margin-bottom: 14px;
+        border-radius: 8px;
+        padding: 6px 10px;
+        background: rgba(15, 118, 110, 0.1);
+        color: var(--mint);
+        font-size: 12px;
+        font-weight: 900;
+      }
+      .metric-value {
+        font-size: 30px;
+        font-weight: 900;
+      }
+      .muted {
+        color: #64748b;
+      }
+      .dark .muted {
+        color: #cbd5e1;
+      }
+      .progress-row {
+        margin-bottom: 16px;
+      }
+      .progress-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+        font-size: 14px;
+      }
+      .track {
+        height: 12px;
+        overflow: hidden;
+        border-radius: 99px;
+        background: #edf2f7;
+      }
+      .bar {
+        height: 100%;
+        border-radius: inherit;
+        background: var(--mint);
+        transition: width 0.35s ease;
+      }
+      .bar.aqua {
+        background: var(--aqua);
+      }
+      .bar.coral {
+        background: var(--coral);
+      }
+      .bar.lemon {
+        background: var(--lemon);
+      }
+      .bar.rose {
+        background: var(--rose);
+      }
+      .donut-wrap {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+      }
+      .donut {
+        position: relative;
+        width: 132px;
+        height: 132px;
+        flex: 0 0 auto;
+        border-radius: 999px;
+      }
+      .donut::after {
+        position: absolute;
+        inset: 18px;
+        display: grid;
+        place-items: center;
+        border-radius: 999px;
+        background: white;
+        color: var(--ink);
+        content: attr(data-total);
+        font-size: 20px;
+        font-weight: 900;
+      }
+      .legend {
+        display: grid;
+        gap: 10px;
+        color: #475569;
+        font-size: 14px;
+        font-weight: 800;
+      }
+      .legend span {
+        display: inline-flex;
+        width: 11px;
+        height: 11px;
+        margin-right: 8px;
+        border-radius: 99px;
+        vertical-align: -1px;
+      }
+      .recommend-items,
+      .mini-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .mini-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .chip,
+      .recommend-items div,
+      .dark-metric {
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 12px;
+        font-size: 14px;
+        font-weight: 800;
+      }
+      .chip {
+        display: inline-flex;
+        margin: 4px 6px 0 0;
+        padding: 7px 10px;
+        color: #ccfbf1;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+      label span {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 14px;
+        font-weight: 900;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        border: 1px solid #dbe3ea;
+        border-radius: 8px;
+        background: #f8fafc;
+        color: var(--ink);
+        padding: 12px;
+        font-weight: 700;
+      }
+      textarea {
+        min-height: 116px;
+        resize: vertical;
+        line-height: 1.7;
+      }
+      .primary {
+        border: 0;
+        border-radius: 8px;
+        background: var(--ink);
+        color: white;
+        padding: 13px 18px;
+        font-weight: 900;
+      }
+      .secondary {
+        border: 1px solid #dbe3ea;
+        border-radius: 8px;
+        background: white;
+        color: #526173;
+        padding: 10px 14px;
+        font-weight: 900;
+      }
+      .success {
+        color: var(--mint);
+        font-size: 14px;
+        font-weight: 900;
+      }
+      .timeline {
+        display: grid;
+        gap: 12px;
+      }
+      .log-entry {
+        border-radius: 8px;
+        background: white;
+        box-shadow: var(--soft);
+        border: 1px solid rgba(219, 232, 228, 0.9);
+        padding: 16px;
+      }
+      .tag {
+        display: inline-flex;
+        border-radius: 8px;
+        background: rgba(8, 145, 178, 0.1);
+        color: var(--aqua);
+        padding: 5px 9px;
+        font-size: 12px;
+        font-weight: 900;
+      }
+      .result-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .light-metric {
+        border-radius: 8px;
+        background: #f8fafc;
+        padding: 11px;
+      }
+      .light-metric small,
+      .dark-metric small {
+        display: block;
+        margin-bottom: 4px;
+        color: #64748b;
+        font-weight: 800;
+      }
+      .dark-metric small {
+        color: #ccfbf1;
+      }
+      .cycle-grid {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+      }
+      .cycle-type {
+        display: inline-flex;
+        border-radius: 8px;
+        padding: 6px 10px;
+        color: white;
+        font-size: 12px;
+        font-weight: 900;
+      }
+      .type-high {
+        background: var(--mint);
+      }
+      .type-medium {
+        background: var(--aqua);
+      }
+      .type-low {
+        background: var(--ink);
+      }
+      @media (max-width: 920px) {
+        .topbar-inner,
+        .header {
+          align-items: stretch;
+          flex-direction: column;
+        }
+        .stats,
+        .two,
+        .cycle-grid {
+          grid-template-columns: 1fr;
+        }
+        .recommend-items,
+        .mini-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 560px) {
+        .topbar-inner,
+        main {
+          width: min(100% - 24px, 1180px);
+        }
+        .form-grid,
+        .result-grid {
+          grid-template-columns: 1fr;
+        }
+        .donut-wrap {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button class="brand" data-page="dashboard">
+          <span class="brand-mark">AI</span>
+          <span>
+            <span class="brand-title">AI 减脂饮食规划</span>
+            <span class="brand-subtitle">营养缺口追踪 · 下一餐智能建议</span>
+          </span>
+        </button>
+        <nav class="nav" id="nav"></nav>
+      </div>
+    </header>
+    <main id="app"></main>
+    <script>
+      const navItems = [
+        ["dashboard", "仪表盘"],
+        ["profile", "资料"],
+        ["log", "记录"],
+        ["recommendation", "推荐"],
+        ["cycle", "碳循环"]
+      ];
+      const foods = [
+        { name: "肉包", calories: 260, protein: 10, carbs: 34, fat: 9, sodium: 620, water: 80, fiber: 2, vitamins: ["B1", "铁"] },
+        { name: "豆浆", calories: 110, protein: 7, carbs: 10, fat: 4, sodium: 80, water: 260, fiber: 1, vitamins: ["钙", "镁"] },
+        { name: "半碗米饭", calories: 115, protein: 2.5, carbs: 25, fat: 0.5, sodium: 3, water: 30, fiber: 0.5, vitamins: ["B族"] },
+        { name: "米饭", calories: 230, protein: 5, carbs: 50, fat: 1, sodium: 5, water: 60, fiber: 1, vitamins: ["B族"] },
+        { name: "鸡胸肉", calories: 190, protein: 36, carbs: 0, fat: 4, sodium: 220, water: 110, fiber: 0, vitamins: ["B6"] },
+        { name: "牛肉", calories: 240, protein: 32, carbs: 0, fat: 12, sodium: 240, water: 95, fiber: 0, vitamins: ["铁", "B12"] },
+        { name: "鸡蛋", calories: 75, protein: 6, carbs: 1, fat: 5, sodium: 70, water: 38, fiber: 0, vitamins: ["D"] },
+        { name: "豆腐", calories: 120, protein: 12, carbs: 4, fat: 7, sodium: 120, water: 140, fiber: 1, vitamins: ["钙"] },
+        { name: "绿叶菜", calories: 60, protein: 4, carbs: 9, fat: 1, sodium: 90, water: 220, fiber: 5, vitamins: ["A", "C"] },
+        { name: "菌菇", calories: 55, protein: 4, carbs: 8, fat: 1, sodium: 55, water: 180, fiber: 3, vitamins: ["D"] },
+        { name: "无糖茶", calories: 0, protein: 0, carbs: 0, fat: 0, sodium: 0, water: 300, fiber: 0, vitamins: [] }
+      ];
+      const state = {
+        page: "dashboard",
+        profile: {
+          height: 168,
+          weight: 68,
+          age: 30,
+          sex: "female",
+          goalWeight: 60,
+          exerciseDays: 3,
+          activityLevel: "light",
+          pace: "standard",
+          preferences: ["中餐", "食堂"],
+          allergies: ""
+        },
+        logs: [
+          {
+            id: "demo",
+            text: "早餐吃了一个肉包和一杯豆浆",
+            meal: "早餐",
+            nutrition: { calories: 370, protein: 17, carbs: 44, fat: 13, sodium: 700, water: 340, fiber: 3, vitamins: ["B1", "铁", "钙", "镁"] },
+            evaluation: "碳水和钠略高，蛋白质还不够。下一餐建议减少主食、补足瘦肉和蔬菜。"
+          }
+        ],
+        analysis: null
+      };
+      const activity = { sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725 };
+      const deficit = { gentle: 0.12, standard: 0.18, fast: 0.24 };
+
+      function targets(profile = state.profile) {
+        const bmr =
+          profile.sex === "male"
+            ? 10 * profile.weight + 6.25 * profile.height - 5 * profile.age + 5
+            : 10 * profile.weight + 6.25 * profile.height - 5 * profile.age - 161;
+        const calories = Math.max(1200, Math.round(bmr * activity[profile.activityLevel] * (1 - deficit[profile.pace])));
+        const protein = Math.round(profile.weight * (profile.exerciseDays >= 3 ? 1.9 : 1.7));
+        const fat = Math.round((calories * 0.27) / 9);
+        const carbs = Math.max(70, Math.round((calories - protein * 4 - fat * 9) / 4));
+        return { calories, protein, carbs, fat, sodium: 2000, water: Math.round(profile.weight * 35), fiber: 25 };
+      }
+      function total() {
+        return state.logs.reduce(
+          (sum, log) => add(sum, log.nutrition),
+          { calories: 0, protein: 0, carbs: 0, fat: 0, sodium: 0, water: 0, fiber: 0, vitamins: [] }
+        );
+      }
+      function add(a, b) {
+        return {
+          calories: Math.round(a.calories + b.calories),
+          protein: +(a.protein + b.protein).toFixed(1),
+          carbs: +(a.carbs + b.carbs).toFixed(1),
+          fat: +(a.fat + b.fat).toFixed(1),
+          sodium: Math.round(a.sodium + b.sodium),
+          water: Math.round(a.water + b.water),
+          fiber: +(a.fiber + b.fiber).toFixed(1),
+          vitamins: [...new Set([...(a.vitamins || []), ...(b.vitamins || [])])]
+        };
+      }
+      function countFor(text, name) {
+        const index = text.indexOf(name);
+        const snippet = index > -1 ? text.slice(Math.max(0, index - 4), index + name.length + 4) : text;
+        const digit = snippet.match(/(\d+)/);
+        if (digit) return Number(digit[1]);
+        for (const [k, v] of Object.entries({ 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5 })) if (snippet.includes(k)) return v;
+        return snippet.includes("半") ? 0.5 : 1;
+      }
+      function analyzeText(text) {
+        const matched = foods
+          .slice()
+          .sort((a, b) => b.name.length - a.name.length)
+          .filter((food, _, arr) => text.includes(food.name) && !arr.some((other) => other !== food && text.includes(other.name) && other.name.includes(food.name)));
+        let nutrition = matched.reduce((sum, food) => {
+          const n = {};
+          const count = countFor(text, food.name);
+          for (const key of ["calories", "protein", "carbs", "fat", "sodium", "water", "fiber"]) n[key] = food[key] * count;
+          n.vitamins = food.vitamins;
+          return add(sum, n);
+        }, { calories: 0, protein: 0, carbs: 0, fat: 0, sodium: 0, water: 0, fiber: 0, vitamins: [] });
+        if (!matched.length) nutrition = { calories: 420, protein: 18, carbs: 46, fat: 16, sodium: 720, water: 180, fiber: 4, vitamins: ["B族", "钾"] };
+        const t = targets();
+        const notes = [];
+        if (nutrition.protein < t.protein * 0.18) notes.push("蛋白质偏低");
+        if (nutrition.carbs > t.carbs * 0.32) notes.push("碳水偏高");
+        if (nutrition.fat > t.fat * 0.36) notes.push("脂肪偏高");
+        if (nutrition.sodium > t.sodium * 0.32) notes.push("钠偏高");
+        if (nutrition.fiber >= 5) notes.push("膳食纤维不错");
+        return {
+          id: crypto.randomUUID(),
+          text,
+          meal: text.includes("早餐") ? "早餐" : text.includes("午") ? "午餐" : text.includes("晚") ? "晚餐" : "加餐",
+          nutrition,
+          evaluation: `${notes.length ? notes.join("，") : "结构比较均衡"}。建议下一餐补足蔬菜和优质蛋白，饮品优先选择白水或无糖茶。`
+        };
+      }
+      function recommendation() {
+        const t = targets();
+        const s = total();
+        const carbRatio = s.carbs / t.carbs;
+        const proteinRatio = s.protein / t.protein;
+        const sodiumRatio = s.sodium / t.sodium;
+        let rec = {
+          title: "高蛋白稳态餐",
+          timing: s.calories < t.calories * 0.45 ? "午餐推荐" : "晚餐推荐",
+          reason: "当前摄入接近均衡，下一餐以高蛋白、足量蔬菜和适量主食为主。",
+          calories: 470,
+          protein: 42,
+          carbs: 38,
+          fat: 14,
+          sodium: sodiumRatio > 0.72 ? 360 : 520,
+          items: ["鸡胸肉或瘦牛肉 1 份", "半碗米饭", "绿叶菜 1 份", "豆腐或菌菇 1 份", "白水或无糖茶"],
+          tags: ["高蛋白", "均衡", sodiumRatio > 0.72 ? "低钠" : "清淡"]
+        };
+        if (carbRatio > proteinRatio + 0.18) {
+          rec.title = "控碳补蛋白餐";
+          rec.reason = "已摄入碳水占比偏高，蛋白质进度相对落后，下一餐减少主食并补足优质蛋白。";
+          rec.items = ["鸡胸肉 / 牛肉 / 鸡蛋 1-2 份", "半碗米饭或玉米半根", "绿叶菜 1 份", "豆腐或菌菇 1 份", "白水或无糖茶"];
+          rec.protein = 46;
+          rec.carbs = 30;
+          rec.fat = 13;
+          rec.calories = 421;
+        }
+        if (sodiumRatio > 0.72) rec.reason += " 钠摄入已经偏高，这餐避免重口调味和汤底。";
+        return rec;
+      }
+      function pct(v, target) {
+        return Math.min(100, Math.round((v / target) * 100));
+      }
+      function progress(label, value, target, unit, cls = "") {
+        return `<div class="progress-row"><div class="progress-meta"><strong>${label}</strong><span>${Math.round(value)} / ${Math.round(target)} ${unit}</span></div><div class="track"><div class="bar ${cls}" style="width:${pct(value, target)}%"></div></div></div>`;
+      }
+      function stat(label, value, hint) {
+        return `<article class="card"><span class="metric-tag">${label}</span><div class="metric-value">${value}</div><p class="muted">${hint}</p></article>`;
+      }
+      function pageHeader(eyebrow, title, desc, action = "") {
+        return `<div class="header"><div><p class="eyebrow">${eyebrow}</p><h1>${title}</h1><p class="lead">${desc}</p></div>${action}</div>`;
+      }
+      function recCard(withButton = false) {
+        const r = recommendation();
+        return `<article class="card dark">
+          <span class="chip">${r.timing}</span><h2>${r.title}</h2><p class="muted">${r.reason}</p>
+          <div class="mini-grid" style="margin:18px 0">
+            <div class="dark-metric"><small>热量</small>${r.calories} kcal</div>
+            <div class="dark-metric"><small>蛋白质</small>${r.protein} g</div>
+            <div class="dark-metric"><small>碳水 / 脂肪</small>${r.carbs} / ${r.fat} g</div>
+            <div class="dark-metric"><small>钠</small>${r.sodium} mg</div>
+          </div>
+          <div>${r.tags.map((tag) => `<span class="chip">${tag}</span>`).join("")}</div>
+          <div class="recommend-items" style="margin-top:16px">${r.items.map((item) => `<div>${item}</div>`).join("")}</div>
+          ${withButton ? '<button class="primary" id="apply-rec" style="margin-top:16px;background:white;color:var(--ink)">记录此餐</button>' : ""}
+        </article>`;
+      }
+      function logsHtml() {
+        if (!state.logs.length) return `<div class="card muted">今天还没有饮食记录。</div>`;
+        return `<div class="timeline">${state.logs
+          .map(
+            (log) => `<article class="log-entry">
+              <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><span class="tag">${log.meal}</span> <strong>${log.text}</strong></div></div>
+              <div class="mini-grid" style="margin-top:12px">
+                <div class="light-metric"><small>热量</small>${log.nutrition.calories} kcal</div>
+                <div class="light-metric"><small>蛋白质</small>${Math.round(log.nutrition.protein)} g</div>
+                <div class="light-metric"><small>碳水</small>${Math.round(log.nutrition.carbs)} g</div>
+                <div class="light-metric"><small>钠</small>${log.nutrition.sodium} mg</div>
+              </div>
+              <p class="muted" style="margin:12px 0 0">${log.evaluation}</p>
+            </article>`
+          )
+          .join("")}</div>`;
+      }
+      function dashboard() {
+        const t = targets();
+        const s = total();
+        const totalMacro = Math.max(1, s.protein + s.carbs + s.fat);
+        const pDeg = (s.protein / totalMacro) * 360;
+        const cDeg = pDeg + (s.carbs / totalMacro) * 360;
+        const score = Math.max(58, Math.round(70 + Math.min(1, s.protein / t.protein) * 22 - (Math.abs(t.calories - s.calories) / t.calories) * 14));
+        return `${pageHeader("Dashboard", "今日营养驾驶舱", "根据当前身体数据和已记录饮食，实时追踪热量、宏量营养素、水分、钠摄入与下一餐方向。")}
+          <div class="grid stats">
+            ${stat("今日目标", `${t.calories} kcal`, "基于 BMR、活动量和减脂速度计算")}
+            ${stat("已摄入", `${s.calories} kcal`, `${state.logs.length} 条饮食记录已计入`)}
+            ${stat("剩余热量", `${Math.max(0, t.calories - s.calories)} kcal`, "建议分配给下一餐和加餐")}
+            ${stat("饮食评分", `${score} / 100`, score >= 85 ? "今日节奏很好" : "下一餐还有优化空间")}
+          </div>
+          <div class="grid two" style="margin-top:18px">
+            <section class="card"><h2>宏量营养素进度</h2><div class="donut-wrap">
+              <div class="donut" data-total="${Math.round(totalMacro)}g" style="background:conic-gradient(var(--mint) 0deg ${pDeg}deg, var(--aqua) ${pDeg}deg ${cDeg}deg, var(--coral) ${cDeg}deg 360deg)"></div>
+              <div style="flex:1">${progress("蛋白质", s.protein, t.protein, "g")}${progress("碳水", s.carbs, t.carbs, "g", "aqua")}${progress("脂肪", s.fat, t.fat, "g", "coral")}</div>
+            </div></section>
+            <section class="grid">
+              <div class="card"><h2>水分摄入</h2>${progress("饮水 + 食物水分", s.water, t.water, "ml", "aqua")}<p class="muted">还差 ${Math.max(0, t.water - s.water)} ml。</p></div>
+              <div class="card"><h2>钠摄入提醒</h2>${progress("钠", s.sodium, t.sodium, "mg", pct(s.sodium, t.sodium) >= 80 ? "rose" : "lemon")}<p class="muted">${pct(s.sodium, t.sodium) >= 80 ? "今天钠摄入偏高，下一餐避开重口调味。" : "钠摄入仍在可控范围。"}</p></div>
+            </section>
+          </div>
+          <div style="margin-top:18px">${recCard(false)}</div>`;
+      }
+      function profile() {
+        const p = state.profile;
+        const t = targets(p);
+        return `${pageHeader("Profile", "生成个性化减脂计划", "填写身体数据、目标与饮食偏好后，系统会计算每日热量、宏量营养素、水分和钠目标。")}
+          <div class="grid two">
+            <form class="card" id="profile-form">
+              <div class="form-grid">
+                ${input("height", "身高 cm", p.height)}${input("weight", "体重 kg", p.weight)}${input("age", "年龄", p.age)}
+                ${select("sex", "性别", p.sex, [["female", "女性"], ["male", "男性"]])}
+                ${input("goalWeight", "目标体重 kg", p.goalWeight)}${input("exerciseDays", "每周运动次数", p.exerciseDays, 0, 7)}
+                ${select("activityLevel", "日常活动量", p.activityLevel, [["sedentary", "久坐"], ["light", "轻度活动"], ["moderate", "中等活动"], ["active", "高活动量"]])}
+                ${select("pace", "减脂速度", p.pace, [["gentle", "温和"], ["standard", "标准"], ["fast", "快速"]])}
+              </div>
+              <p style="margin:18px 0 8px;font-weight:900">饮食偏好</p>
+              <div>${["中餐", "外卖", "食堂", "低碳", "碳循环"].map((x) => `<button type="button" class="pill-button ${p.preferences.includes(x) ? "active" : ""}" data-pref="${x}">${x}</button>`).join(" ")}</div>
+              <label style="display:block;margin-top:18px"><span>忌口或过敏食物</span><textarea id="allergies">${p.allergies}</textarea></label>
+              <button class="primary" style="margin-top:18px">生成计划</button> <span class="success" id="saved"></span>
+            </form>
+            <aside class="card dark"><p class="eyebrow" style="color:#99f6e4">Plan Preview</p><h2>每日目标</h2>
+              <div class="result-grid">${darkMetric("热量", `${t.calories} kcal`)}${darkMetric("蛋白质", `${t.protein} g`)}${darkMetric("碳水", `${t.carbs} g`)}${darkMetric("脂肪", `${t.fat} g`)}${darkMetric("水分", `${t.water} ml`)}${darkMetric("钠上限", `${t.sodium} mg`)}</div>
+            </aside>
+          </div>`;
+      }
+      function input(id, label, value, min = 1, max = 260) {
+        return `<label><span>${label}</span><input id="${id}" type="number" min="${min}" max="${max}" value="${value}"></label>`;
+      }
+      function select(id, label, value, opts) {
+        return `<label><span>${label}</span><select id="${id}">${opts.map(([v, l]) => `<option value="${v}" ${value === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>`;
+      }
+      function darkMetric(label, value) {
+        return `<div class="dark-metric"><small>${label}</small>${value}</div>`;
+      }
+      function logPage() {
+        const a = state.analysis;
+        const t = targets();
+        return `${pageHeader("Food Log", "记录饮食并估算营养", "输入自然语言饮食记录，系统会识别常见食物并估算热量、宏量营养素、钠、水分和营养评价。", '<button class="secondary" id="clear-logs">清空今日</button>')}
+          <div class="grid two">
+            <section class="grid">
+              <div class="card"><label><span>饮食记录</span><textarea id="food-text">早餐吃了一个肉包和一杯豆浆</textarea></label><button class="primary" id="analyze">分析并更新仪表盘</button></div>
+              ${
+                a
+                  ? `<div class="card dark"><h2>估算结果</h2><div class="result-grid">${darkMetric("热量", `${a.nutrition.calories} kcal`)}${darkMetric("蛋白质", `${a.nutrition.protein} g`)}${darkMetric("碳水", `${a.nutrition.carbs} g`)}${darkMetric("脂肪", `${a.nutrition.fat} g`)}${darkMetric("钠", `${a.nutrition.sodium} mg`)}${darkMetric("水分", `${a.nutrition.water} ml`)}</div><p class="muted" style="margin-top:14px"><strong style="color:white">营养评价：</strong>${a.evaluation}</p></div>`
+                  : ""
+              }
+            </section>
+            <section class="grid">
+              <div class="card"><h2>本餐占每日目标</h2>${a ? `${progress("热量", a.nutrition.calories, t.calories, "kcal", "lemon")}${progress("蛋白质", a.nutrition.protein, t.protein, "g")}${progress("碳水", a.nutrition.carbs, t.carbs, "g", "aqua")}${progress("脂肪", a.nutrition.fat, t.fat, "g", "coral")}${progress("钠", a.nutrition.sodium, t.sodium, "mg", "rose")}` : '<p class="muted">完成一次分析后显示单餐占比。</p>'}</div>
+              <div><h2>今日记录</h2>${logsHtml()}</div>
+            </section>
+          </div>`;
+      }
+      function recommendationPage() {
+        const t = targets();
+        const s = total();
+        return `${pageHeader("Next Meal", "下一餐推荐", "系统会比较今日摄入和目标缺口，优先修正蛋白质、碳水、脂肪、钠与水分的偏差。")}
+          <div class="grid two"><section>${recCard(true)}<div class="card" style="margin-top:16px"><h2>当前判断</h2><div class="mini-grid">${light("热量缺口", `${Math.max(0, t.calories - s.calories)} kcal`)}${light("蛋白缺口", `${Math.max(0, Math.round(t.protein - s.protein))} g`)}${light("碳水剩余", `${Math.max(0, Math.round(t.carbs - s.carbs))} g`)}${light("钠剩余", `${Math.max(0, t.sodium - s.sodium)} mg`)}</div></div></section><section><h2>已吃内容</h2>${logsHtml()}</section></div>`;
+      }
+      function light(label, value) {
+        return `<div class="light-metric"><small>${label}</small><strong>${value}</strong></div>`;
+      }
+      function cyclePage() {
+        const t = targets();
+        const slots = { 0: [], 1: [2], 2: [1, 4], 3: [0, 2, 5], 4: [0, 2, 4, 6], 5: [0, 1, 3, 4, 6], 6: [0, 1, 2, 4, 5, 6], 7: [0, 1, 2, 3, 4, 5, 6] }[state.profile.exerciseDays];
+        const cards = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"].map((day, i) => {
+          const type = slots.includes(i) ? "high" : i === 2 || i === 5 ? "medium" : "low";
+          const label = type === "high" ? "高碳日" : type === "medium" ? "中碳日" : "低碳日";
+          const ratio = type === "high" ? 1.08 : type === "medium" ? 0.98 : 0.88;
+          const carb = type === "high" ? 1.28 : type === "medium" ? 1 : 0.72;
+          const fat = type === "high" ? 0.82 : type === "medium" ? 1 : 1.18;
+          const foods = type === "high" ? ["米饭 / 土豆", "鸡胸肉", "香蕉", "绿叶菜"] : type === "medium" ? ["半碗米饭", "牛肉 / 鱼", "豆腐", "菌菇"] : ["鸡蛋", "鱼虾 / 豆腐", "大量绿叶菜", "无糖茶"];
+          return `<article class="card"><h2>${day}</h2><span class="cycle-type type-${type}">${label}</span><div style="margin-top:14px">${light("热量", `${Math.round(t.calories * ratio)} kcal`)}${light("碳水", `${Math.round(t.carbs * carb)} g`)}${light("蛋白质", `${t.protein} g`)}${light("脂肪", `${Math.round(t.fat * fat)} g`)}</div><div style="margin-top:12px">${foods.map((x) => `<span class="tag" style="margin:3px">${x}</span>`).join("")}</div></article>`;
+        });
+        return `${pageHeader("Carb Cycle", "运动日碳循环计划", "根据每周运动次数自动安排高碳、中碳、低碳日，并给出每日热量、宏量营养素和推荐食物。")}<div class="grid cycle-grid">${cards.join("")}</div>`;
+      }
+      function render() {
+        document.querySelectorAll("[data-page]").forEach((el) => (el.onclick = () => switchPage(el.dataset.page)));
+        document.getElementById("nav").innerHTML = navItems.map(([key, label]) => `<button class="${state.page === key ? "active" : ""}" data-page="${key}">${label}</button>`).join("");
+        document.getElementById("app").innerHTML = { dashboard, profile, log: logPage, recommendation: recommendationPage, cycle: cyclePage }[state.page]();
+        document.querySelectorAll("[data-page]").forEach((el) => (el.onclick = () => switchPage(el.dataset.page)));
+        bindPage();
+      }
+      function switchPage(page) {
+        state.page = page;
+        render();
+      }
+      function bindPage() {
+        const form = document.getElementById("profile-form");
+        if (form) {
+          form.onsubmit = (e) => {
+            e.preventDefault();
+            for (const key of ["height", "weight", "age", "goalWeight", "exerciseDays"]) state.profile[key] = Number(document.getElementById(key).value);
+            for (const key of ["sex", "activityLevel", "pace"]) state.profile[key] = document.getElementById(key).value;
+            state.profile.allergies = document.getElementById("allergies").value;
+            document.getElementById("saved").textContent = " 计划已更新。";
+            setTimeout(render, 650);
+          };
+          document.querySelectorAll("[data-pref]").forEach((btn) => {
+            btn.onclick = () => {
+              const pref = btn.dataset.pref;
+              state.profile.preferences = state.profile.preferences.includes(pref) ? state.profile.preferences.filter((x) => x !== pref) : [...state.profile.preferences, pref];
+              render();
+            };
+          });
+        }
+        const analyze = document.getElementById("analyze");
+        if (analyze) {
+          analyze.onclick = () => {
+            const entry = analyzeText(document.getElementById("food-text").value.trim());
+            state.analysis = entry;
+            state.logs.unshift(entry);
+            render();
+          };
+        }
+        const clear = document.getElementById("clear-logs");
+        if (clear) clear.onclick = () => ((state.logs = []), (state.analysis = null), render());
+        const apply = document.getElementById("apply-rec");
+        if (apply) {
+          apply.onclick = () => {
+            const r = recommendation();
+            state.logs.unshift({
+              id: crypto.randomUUID(),
+              text: r.items.join("、"),
+              meal: r.timing.includes("午餐") ? "午餐" : "晚餐",
+              nutrition: { calories: r.calories, protein: r.protein, carbs: r.carbs, fat: r.fat, sodium: r.sodium, water: 520, fiber: 8, vitamins: ["A", "C", "钾"] },
+              evaluation: "已按推荐餐记入，蛋白质、蔬菜和水分会同步更新到仪表盘。"
+            });
+            state.page = "dashboard";
+            render();
+          };
+        }
+      }
+      render();
+    </script>
+  </body>
+</html>
